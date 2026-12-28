@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PrintSheetPlan</title>
+<!-- @license -->
+<style>/* @styles */</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+      <path d="m3 25 17 9 17-9v5L20 39 3 30z" fill="#087264"/>
+      <path d="m3 16 17 9 17-9v5L20 30 3 21z" fill="#15a48b"/>
+      <path d="m2 11 18-10 18 10-18 10z" fill="#123f39"/>
+      <path d="m20 6 9 5-9 5-9-5z" fill="#b4f1bd"/></svg>PrintSheetPlan</div>
+    <div class="tools">
+      <span class="offline"><i></i><span data-i="offline"></span></span>
+      <div class="languages" role="group" aria-label="Language / Idioma">
+        <button type="button" id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" id="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+      </div>
+    </div>
+  </div>
+</header>
+<noscript>Enable JavaScript in a local browser to calculate. Activa JavaScript en el navegador para calcular.</noscript>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 data-i="title"></h1><p id="intro"></p></div>
+    <button id="example" type="button" class="link"></button>
+  </div>
+  <a href="#estimate" class="skip" data-i="skip"></a>
+  <div class="workspace">
+    <form id="controls" autocomplete="off" novalidate>
+      <section class="panel">
+        <h2><span class="step">01</span><span data-i="job"></span></h2>
+        <div class="grid pages">
+          <div id="pagesField"></div><div id="rangeField"></div><div id="copiesField"></div>
+        </div>
+        <div class="grid layout">
+          <div id="nupField"></div>
+          <fieldset><legend data-i="mode"></legend>
+            <div class="toggle">
+              <label><input type="radio" name="mode" value="simplex"><span data-i="simplex"></span></label>
+              <label><input type="radio" name="mode" value="duplex" checked><span data-i="duplex"></span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="hint" data-i="separate"></p>
+      </section>
+      <section class="panel">
+        <h2><span class="step">02</span><span data-i="quotes"></span></h2>
+        <div id="offers" class="grid"></div>
+        <p class="hint" data-i="rates"></p>
+      </section>
+    </form>
+    <div class="results">
+      <section class="panel dark" id="estimate" tabindex="-1">
+        <div class="topline"><h2 data-i="estimate"></h2>
+          <button id="copy" type="button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
+            <span data-i="copy"></span>
+          </button>
+        </div>
+        <div id="outcome" role="status" aria-atomic="true"></div>
+        <div id="amounts"></div>
+        <div id="copyStatus" role="status"></div>
+        <textarea id="manual" readonly hidden rows="6"></textarea>
+      </section>
+      <section class="panel paper">
+        <div class="topline"><h2 data-i="paper"></h2><span id="copiesTag"></span></div>
+        <div id="breakdown"></div>
+      </section>
+    </div>
+  </div>
+  <footer><strong data-i="notice"></strong> <span data-i="scope"></span>
+    <p data-i="privacy"></p></footer>
+</main>
+<article id="printout"></article>
+<script>
+/* @model */
+/* @texts */
+/* @ui */
+</script>
+</body>
+</html>

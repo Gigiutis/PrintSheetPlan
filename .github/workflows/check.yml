@@ -1,0 +1,81 @@
+name: Check PrintSheetPlan
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      manifest: ${{ steps.check.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and check the real standalone file
+        run: |
+          python3 build.py
+          node --test tests/model.test.js
+          python3 tests/browser.py
+      - name: Rebuild from the source ZIP and compare bytes
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c PrintSheetPlan-SHA256SUMS.txt)
+          unzip -q dist/PrintSheetPlan-1.0.0-source.zip -d "$RUNNER_TEMP/rebuild"
+          python3 "$RUNNER_TEMP/rebuild/PrintSheetPlan-1.0.0/build.py" --out "$RUNNER_TEMP/output"
+          diff -qr dist "$RUNNER_TEMP/output"
+          echo "manifest=$(sha256sum dist/PrintSheetPlan-SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    # Only a deliberately named release commit pushed to this repository can publish.
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'Gigiutis/PrintSheetPlan' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'Release PrintSheetPlan v1.0.0'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Match the tested manifest
+        env:
+          EXPECTED: ${{ needs.test.outputs.manifest }}
+        run: |
+          python3 build.py
+          cd dist
+          echo "$EXPECTED  PrintSheetPlan-SHA256SUMS.txt" | sha256sum -c -
+          sha256sum -c PrintSheetPlan-SHA256SUMS.txt
+      - name: Create v1.0.0 at the tested commit and verify downloaded assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v1.0.0
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq 'length')" = 0
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" \
+            --title "PrintSheetPlan v1.0.0" \
+            --notes "Download PrintSheetPlan.html and open it locally. Compare two single-rate estimates in English or Spanish. No account, PDF, upload or installation required. The source ZIP builds with Python 3.9+." \
+            dist/PrintSheetPlan.html dist/PrintSheetPlan-1.0.0-source.zip dist/PrintSheetPlan-SHA256SUMS.txt
+          test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)" = false
+          gh release download "$tag" --repo "$repo" --dir "$RUNNER_TEMP/downloads"
+          diff -qr dist "$RUNNER_TEMP/downloads"
+          cd "$RUNNER_TEMP/downloads"
+          sha256sum -c PrintSheetPlan-SHA256SUMS.txt
+          sha256sum PrintSheetPlan*
